@@ -1,0 +1,15 @@
+node_modules/
+out/
+release/
+dist/
+*.log
+tmp-test.db*
+shots/
+.theme-backup/
+
+# 本机测试产物与私钥，不要上传
+.tmp-sshtest/
+tmp-demo.db
+*.tsbuildinfo
+.env
+.env.*
