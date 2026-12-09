@@ -1,6 +1,6 @@
 # HStackPie
 
-多服务器与数据库管理桌面工具，内置 Claude 智能体。Electron + React + TypeScript。
+多服务器与数据库管理桌面工具，内置 AI 智能体（Claude 或 OpenAI 兼容接口）。Electron + React + TypeScript。
 
 ## 功能
 
@@ -25,8 +25,20 @@
 - 无主键的表自动只读，避免误更新
 - 复制为 CSV / TSV、导出 CSV/JSON、按行复制 WHERE 条件
 
+**表结构**
+- 单击表名展开字段（含注释），双击表名直接浏览数据
+- 单击字段查看类型、约束、默认值与注释，右侧数据只显示该列
+
+**服务器**
+- SSH 服务器管理，CPU / 内存 / 磁盘指标每 5 秒自动刷新
+- 命令模式：逐条执行并检查，危险命令会被拦截
+- 终端模式：xterm 实时交互终端（类似 Xshell），支持选中复制、右键复制/粘贴；仅在设置中允许写操作后可用
+
 **智能体**
-- Claude 流式输出，Markdown 渲染（表格、代码块、引用）
+- 支持 Anthropic 与 OpenAI 兼容服务（如 DeepSeek），模型列表在线获取
+- 只读数据库工具：智能体可自行查看表结构与样例数据
+- Effort 滑块调节思考深度，显示思考摘要
+- 流式输出，Markdown 渲染（表格、代码块、引用）
 - 四种动作：自然语言转 SQL、优化 SQL、解读表结构、分析查询结果
 - 自动把当前库表结构作为上下文
 - 生成的 SQL 一键填入新查询窗口，可中途停止
@@ -60,8 +72,9 @@ npm run dist
 
 ## 配置
 
-在「设置」中填入 Anthropic API Key 后启用智能体。Key 与连接口令均保存在
-`%APPDATA%\HStackPie\hstackpie-store.json`（权限 0600），不会上传。
+在「设置 → 智能体」中选择服务商并填入 API Key 后启用智能体。配置保存在
+`%APPDATA%\HStackPie\hstackpie-store.json`。API Key、数据库口令、SSH 密码与私钥
+均用系统加密（Windows 为 DPAPI）后再写入，不会上传。
 
 > 应用原名 StackPie，首次启动会自动从 `%APPDATA%\StackPie\stackpie-store.json` 迁移配置。
 
@@ -74,8 +87,11 @@ src/
   main/
     index.ts          窗口、IPC、查询取消、导出
     store.ts          配置持久化、驱动池、历史
+    secrets.ts        敏感字段加密 / 解密
+    ssh.ts            服务器连接、命令执行与指标
+    terminal.ts       交互式 SSH 终端会话
     tunnel.ts         SSH 本地端口转发
-    ai.ts             Claude 流式调用与提示词
+    ai.ts             AI 流式调用、工具与提示词
     drivers/
       base.ts         语句拆分、类型识别、标识符引用
       mysql.ts
@@ -104,5 +120,6 @@ node scripts/check-safety.mjs
 
 ## 安全说明
 
-- 数据库口令以明文存于本机用户目录，请勿在共享电脑保存生产口令。
+- 口令与 Key 加密保存在本机用户目录，只有当前 Windows 用户能解密；仍不建议在共享电脑保存生产口令。
+- 终端模式不检查命令，默认关闭，需在设置中开启「允许写操作」。
 - 行内编辑依赖主键；表无主键时禁用编辑。
