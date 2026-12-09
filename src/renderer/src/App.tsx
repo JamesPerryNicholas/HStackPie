@@ -25,6 +25,7 @@ import { AiPanel } from './components/AiPanel'
 import { CommandPalette, HistoryPanel } from './components/Panels'
 import { ConnectionDialog, ServerDialog, SettingsDialog } from './components/Dialogs'
 import { dbColor } from './components/ui'
+import { UpdateBanner } from './components/Update'
 import type { DatabaseConnectionConfig, ServerConfig } from '../../shared/types'
 
 type DialogState =
@@ -314,6 +315,8 @@ export default function App(): React.JSX.Element {
           {toast.text}
         </div>
       )}
+
+      <UpdateBanner />
     </div>
   )
 }

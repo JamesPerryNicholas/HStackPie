@@ -17,7 +17,8 @@ import type {
   TableColumn,
   TableDataRequest,
   TableDataResult,
-  TestConnectionResult
+  TestConnectionResult,
+  UpdateStatus
 } from '../shared/types'
 
 async function invoke<T>(channel: string, ...args: unknown[]): Promise<T> {
@@ -54,6 +55,17 @@ const api = {
     isConnected: (serverId: string): Promise<boolean> =>
       invoke('server:is-connected', serverId),
     statusAll: (): Promise<ServerStatus[]> => invoke('server:status-all')
+  },
+  // 自动更新
+  update: {
+    status: (): Promise<UpdateStatus> => invoke('update:status'),
+    check: (): Promise<UpdateStatus> => invoke('update:check'),
+    install: (): Promise<boolean> => invoke('update:install'),
+    onStatus: (cb: (s: UpdateStatus) => void): (() => void) => {
+      const listener = (_e: unknown, s: UpdateStatus): void => cb(s)
+      ipcRenderer.on('update:status', listener)
+      return () => ipcRenderer.removeListener('update:status', listener)
+    }
   },
   // 系统剪贴板（终端右键复制/粘贴用；由主进程读写，最可靠）
   clipboard: {

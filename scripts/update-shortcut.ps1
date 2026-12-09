@@ -1,8 +1,14 @@
-# 打包后自动刷新桌面快捷方式：指向最新的 release\win-unpacked\HStackPie.exe
+﻿# 打包后自动刷新桌面快捷方式
 # 已有指向 HStackPie 的快捷方式就原地更新，没有就新建 HStackPie.lnk
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-$exe = Join-Path $root 'release\win-unpacked\HStackPie.exe'
+# 装过安装版就指向安装版（只有安装版能自动更新），否则指向免安装目录
+$installed = @(
+  (Join-Path $env:LOCALAPPDATA 'Programs\HStackPie\HStackPie.exe'),
+  (Join-Path $env:LOCALAPPDATA 'Programs\hstackpie\HStackPie.exe'),
+  (Join-Path $env:ProgramFiles 'HStackPie\HStackPie.exe')
+) | Where-Object { Test-Path $_ } | Select-Object -First 1
+$exe = if ($installed) { $installed } else { Join-Path $root 'release\win-unpacked\HStackPie.exe' }
 $icon = Join-Path $root 'build\icon.ico'
 if (-not (Test-Path $exe)) { Write-Host "shortcut: $exe not found, skipped"; exit 0 }
 

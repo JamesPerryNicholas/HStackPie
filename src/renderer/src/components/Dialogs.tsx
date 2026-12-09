@@ -25,6 +25,7 @@ import type {
 } from '../../../shared/types'
 import { useStore } from '../lib/store'
 import { Modal, DB_COLORS } from './ui'
+import { UpdateControl, useUpdateStatus } from './Update'
 
 const uid = (p: string): string => `${p}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`
 const DEFAULT_PORTS: Record<DbType, number> = { mysql: 3306, postgres: 5432, sqlite: 0 }
@@ -578,6 +579,7 @@ function ModelPicker({
 
 export function SettingsDialog({ onClose }: { onClose: () => void }): React.JSX.Element {
   const { settings, updateSettings, showToast } = useStore()
+  const update = useUpdateStatus()
   const [provider, setProvider] = useState<'anthropic' | 'openai'>(settings?.aiProvider ?? 'anthropic')
   const [apiKey, setApiKey] = useState(settings?.anthropicApiKey ?? '')
   const [openaiKey, setOpenaiKey] = useState(settings?.openaiApiKey ?? '')
@@ -866,8 +868,8 @@ export function SettingsDialog({ onClose }: { onClose: () => void }): React.JSX.
           <>
             <SettingsHeader title="关于" desc="HStackPie · 多服务器与数据库管理工具" />
             <div className="set-group">
-              <SetRow label="版本">
-                <span className="mono">0.2.0</span>
+              <SetRow label="版本" desc={`当前 ${update?.current ?? '—'} · 启动时和每 4 小时自动检查`}>
+                <UpdateControl status={update} />
               </SetRow>
               <SetRow label="配置位置" desc="连接、服务器和设置都存在这里">
                 <span className="mono set-path">%APPDATA%\HStackPie</span>

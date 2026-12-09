@@ -1,6 +1,6 @@
 {
   "name": "hstackpie",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "HStackPie - 多服务器与数据库管理工具，内置 Claude 智能体",
   "main": "./out/main/index.js",
   "author": "HStackPie",
@@ -11,13 +11,15 @@
     "build": "electron-vite build",
     "start": "electron-vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
-    "dist": "electron-vite build && electron-builder --win",
-    "postdist": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/update-shortcut.ps1"
+    "dist": "electron-vite build && electron-builder --win --publish never",
+    "postdist": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/update-shortcut.ps1",
+    "release": "npm run dist && powershell -NoProfile -ExecutionPolicy Bypass -File scripts/release.ps1"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",
     "@xterm/addon-fit": "^0.11.0",
     "@xterm/xterm": "^6.0.0",
+    "electron-updater": "^6.8.11",
     "mysql2": "^3.26.1",
     "node-sqlite3-wasm": "^0.8.61",
     "pg": "^8.23.1",
@@ -65,7 +67,16 @@
     },
     "nsis": {
       "oneClick": false,
-      "allowToChangeInstallationDirectory": true
-    }
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "${productName}-Setup-${version}.${ext}"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "JamesPerryNicholas",
+        "repo": "HStackPie-releases",
+        "releaseType": "release"
+      }
+    ]
   }
 }

@@ -33,6 +33,7 @@ import {
   getSession,
   isSessionOpen
 } from './ssh'
+import { checkForUpdates, getUpdateStatus, installUpdate, startAutoUpdate } from './updater'
 import type {
   AiRequest,
   AppSettings,
@@ -98,6 +99,7 @@ function createWindow(): void {
 app.whenReady().then(() => {
   registerIpc()
   createWindow()
+  startAutoUpdate()
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow()
   })
@@ -152,6 +154,14 @@ function registerIpc(): void {
     return true
   })
   handle('server:is-connected', (serverId: string) => isSessionOpen(serverId))
+
+  // 自动更新
+  handle('update:status', () => getUpdateStatus())
+  handle('update:check', () => checkForUpdates())
+  handle('update:install', () => {
+    installUpdate()
+    return true
+  })
 
   // 剪贴板（终端右键菜单用）
   handle('clipboard:read', () => clipboard.readText())

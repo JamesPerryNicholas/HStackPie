@@ -258,3 +258,23 @@ export interface QueryHistoryEntry {
 }
 
 export type IpcResult<T> = { ok: true; data: T } | { ok: false; error: string }
+
+export type UpdateState =
+  | 'idle'
+  | 'disabled'
+  | 'checking'
+  | 'none'
+  | 'downloading'
+  | 'ready'
+  | 'error'
+
+export interface UpdateStatus {
+  state: UpdateState
+  /** 当前运行的版本 */
+  current: string
+  /** 发现 / 已下载的新版本 */
+  version?: string
+  percent?: number
+  message?: string
+  checkedAt?: number
+}
