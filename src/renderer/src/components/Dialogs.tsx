@@ -14,7 +14,8 @@ import {
   Server as ServerIcon,
   Type,
   Info,
-  ShieldCheck
+  ShieldCheck,
+  ExternalLink
 } from 'lucide-react'
 import type {
   DatabaseConnectionConfig,
@@ -28,6 +29,7 @@ import { Modal, DB_COLORS } from './ui'
 import { UpdateControl, useUpdateStatus } from './Update'
 
 const uid = (p: string): string => `${p}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`
+const REPO_URL = 'https://github.com/JamesPerryNicholas/HStackPie'
 const DEFAULT_PORTS: Record<DbType, number> = { mysql: 3306, postgres: 5432, sqlite: 0 }
 
 export function ConnectionDialog({
@@ -870,6 +872,11 @@ export function SettingsDialog({ onClose }: { onClose: () => void }): React.JSX.
             <div className="set-group">
               <SetRow label="版本" desc={`当前 ${update?.current ?? '—'} · 启动时和每 4 小时自动检查`}>
                 <UpdateControl status={update} />
+              </SetRow>
+              <SetRow label="源代码" desc="github.com/JamesPerryNicholas/HStackPie">
+                <button className="btn sm" onClick={() => window.open(REPO_URL, '_blank')}>
+                  <ExternalLink size={12} /> 在 GitHub 打开
+                </button>
               </SetRow>
               <SetRow label="配置位置" desc="连接、服务器和设置都存在这里">
                 <span className="mono set-path">%APPDATA%\HStackPie</span>

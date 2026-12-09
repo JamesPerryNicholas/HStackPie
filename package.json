@@ -1,6 +1,6 @@
 {
   "name": "hstackpie",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "HStackPie - 多服务器与数据库管理工具，内置 Claude 智能体",
   "main": "./out/main/index.js",
   "author": "HStackPie",
